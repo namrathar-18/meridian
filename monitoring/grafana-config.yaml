@@ -1,0 +1,168 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-datasources
+  namespace: monitoring
+data:
+  datasources.yaml: |
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        uid: prometheus-ds
+        type: prometheus
+        access: proxy
+        url: http://prometheus-svc.monitoring.svc.cluster.local:9090
+        isDefault: true
+        editable: true
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboards-provider
+  namespace: monitoring
+data:
+  dashboards.yaml: |
+    apiVersion: 1
+    providers:
+      - name: "Meridian Travel Dashboards"
+        orgId: 1
+        folder: "Meridian Travel"
+        type: file
+        disableDeletion: false
+        updateIntervalSeconds: 30
+        options:
+          path: /var/lib/grafana/dashboards
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-travel-dashboard
+  namespace: monitoring
+data:
+  travel-dashboard.json: |
+    {
+      "id": null,
+      "uid": "meridian-travel-ops",
+      "title": "Meridian Travel — Kubernetes & Nginx Monitoring",
+      "tags": ["meridian", "nginx", "kubernetes"],
+      "timezone": "browser",
+      "schemaVersion": 39,
+      "version": 1,
+      "refresh": "10s",
+      "time": { "from": "now-15m", "to": "now" },
+      "panels": [
+        {
+          "id": 1,
+          "type": "stat",
+          "title": "Travel App Pods Up",
+          "gridPos": { "h": 5, "w": 6, "x": 0, "y": 0 },
+          "datasource": { "type": "prometheus", "uid": "prometheus-ds" },
+          "targets": [
+            {
+              "expr": "sum(up{job=\"travel-app-pods\"})",
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "color": { "mode": "thresholds" },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  { "color": "red", "value": null },
+                  { "color": "green", "value": 1 }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": 2,
+          "type": "stat",
+          "title": "Total HTTP Requests Served",
+          "gridPos": { "h": 5, "w": 6, "x": 6, "y": 0 },
+          "datasource": { "type": "prometheus", "uid": "prometheus-ds" },
+          "targets": [
+            {
+              "expr": "sum(nginx_http_requests_total)",
+              "refId": "A"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "type": "stat",
+          "title": "Active Nginx Connections",
+          "gridPos": { "h": 5, "w": 6, "x": 12, "y": 0 },
+          "datasource": { "type": "prometheus", "uid": "prometheus-ds" },
+          "targets": [
+            {
+              "expr": "sum(nginx_connections_active)",
+              "refId": "A"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "type": "stat",
+          "title": "Prometheus Target Scrape Health (%)",
+          "gridPos": { "h": 5, "w": 6, "x": 18, "y": 0 },
+          "datasource": { "type": "prometheus", "uid": "prometheus-ds" },
+          "targets": [
+            {
+              "expr": "100 * avg(up)",
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "decimals": 1
+            }
+          }
+        },
+        {
+          "id": 5,
+          "type": "timeseries",
+          "title": "HTTP Request Rate (req/sec per Pod)",
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 5 },
+          "datasource": { "type": "prometheus", "uid": "prometheus-ds" },
+          "targets": [
+            {
+              "expr": "rate(nginx_http_requests_total[1m])",
+              "legendFormat": "{{pod}}",
+              "refId": "A"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "type": "timeseries",
+          "title": "Nginx Connections by State",
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 5 },
+          "datasource": { "type": "prometheus", "uid": "prometheus-ds" },
+          "targets": [
+            {
+              "expr": "sum(nginx_connections_active)",
+              "legendFormat": "Active",
+              "refId": "A"
+            },
+            {
+              "expr": "sum(nginx_connections_reading)",
+              "legendFormat": "Reading",
+              "refId": "B"
+            },
+            {
+              "expr": "sum(nginx_connections_writing)",
+              "legendFormat": "Writing",
+              "refId": "C"
+            },
+            {
+              "expr": "sum(nginx_connections_waiting)",
+              "legendFormat": "Waiting",
+              "refId": "D"
+            }
+          ]
+        }
+      ]
+    }

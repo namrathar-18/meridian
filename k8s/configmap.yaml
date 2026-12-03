@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: travel-app-config
+  namespace: travel-app
+data:
+  APP_NAME: "Meridian Travel"
+  APP_ENV: "production"
+  HEALTH_PATH: "/healthz"
+  METRICS_PORT: "9113"
