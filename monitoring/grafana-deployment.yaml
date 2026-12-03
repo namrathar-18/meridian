@@ -36,7 +36,7 @@ spec:
             - name: dashboards-provider
               mountPath: /etc/grafana/provisioning/dashboards
             - name: travel-dashboard
-              mountPath: /var/lib/grafana/dashboards
+              mountPath: /etc/grafana/dashboards
             - name: data
               mountPath: /var/lib/grafana
           readinessProbe:

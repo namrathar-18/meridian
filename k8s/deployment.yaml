@@ -27,7 +27,7 @@ spec:
     spec:
       containers:
         - name: travel-web
-          image: ghcr.io/YOUR_GITHUB_USERNAME/YOUR_REPO_NAME:latest
+          image: ghcr.io/namrathar-18/meridian:latest
           imagePullPolicy: Always
           ports:
             - name: http

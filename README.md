@@ -36,7 +36,7 @@ Developer Push ─▶ GitHub Actions CI/CD
 - `nginx/nginx.conf` — Production Nginx configuration with `/healthz` and `/stub_status`
 - `Dockerfile` & `docker-compose.yml` — Containerization & local multi-container setup
 - `.github/workflows/ci-cd.yml` — Automated CI/CD pipeline (Test → Build → Smoke Test → Push to GHCR)
-- `k8s/` — Kubernetes manifests (`namespace.yaml`, `configmap.yaml`, `deployment.yaml`, `service.yaml`, `hpa.yaml`)
+- `k8s/` — Kubernetes manifests (`00-namespace.yaml`, `configmap.yaml`, `deployment.yaml`, `service.yaml`, `hpa.yaml`)
 - `monitoring/` — Prometheus & Grafana Kubernetes manifests with pre-configured datasource and dashboard
 
 ## Quick Verification
